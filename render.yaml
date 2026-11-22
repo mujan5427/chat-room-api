@@ -4,11 +4,11 @@ services:
     runtime: node
     plan: free
     branch: master
-    buildCommand: npm install && npm run build && npm run docs:asyncapi
+    buildCommand: npm install && npm run build
     startCommand: npm run start:prod
     healthCheckPath: /health
     envVars:
       - key: NODE_VERSION
-        value: 22
+        value: 24
       - key: CLIENT_ORIGINS
         sync: false

@@ -12,7 +12,7 @@ npm run start:dev
 
 - `GET http://localhost:3000/health` returns `{ "status": "ok", "version": "local" }`.
 - Swagger UI: `http://localhost:3000/docs` (OpenAPI JSON: `/docs-json`).
-- AsyncAPI HTML: generate with `npm run docs:asyncapi`; serve `public/asyncapi` at `/asyncapi` in the deployment web server/CDN. The source of truth is [`asyncapi.yaml`](./asyncapi.yaml).
+- AsyncAPI HTML is generated from [`asyncapi.yaml`](./asyncapi.yaml) during `npm run build` and served at `/asyncapi`.
 - Socket.IO client: `io(baseUrl, { transports: ['websocket'], reconnection: true })`; emit `ping` with optional JSON and listen for `pong`.
 
 `CLIENT_ORIGINS` is a comma-separated exact-origin allowlist. Configure the production client origin(s) in Render. Wildcard origins are rejected. CORS is enforced for browser requests; requests without an Origin (such as health probes) are allowed.
