@@ -16,6 +16,7 @@ npm run start:dev
 - Socket.IO client: `io(baseUrl, { transports: ['websocket'], reconnection: true })`; emit `ping` with optional JSON and listen for `pong`.
 - Join the server-selected room with `room:join` and `{ nickname, identity }`, where identity is `host` or `member`. Send `{ content }` with `message:send`; all room members, including the sender, receive `message:new`.
 - Set `CHAT_ROOM_ID` on the server to choose the fixed room. Clients do not send room IDs. This first version broadcasts messages in memory and does not store or query chat history.
+- Start a repeating preset-message job with `POST /message-jobs` and `{ nickname, identity, intervalMs, maxCount }`; stop it with `POST /message-jobs/{jobId}/stop`. The request does not choose a room or supply message content.
 
 `CLIENT_ORIGINS` is a comma-separated exact-origin allowlist. Configure the production client origin(s) in Render. Wildcard origins are rejected. CORS is enforced for browser requests; requests without an Origin (such as health probes) are allowed.
 
