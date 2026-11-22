@@ -1,6 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { createZodDto, ZodSerializerDto } from 'nestjs-zod';
+import { createZodDto, ZodSerializerDto, zodToOpenAPI } from 'nestjs-zod';
 import { z } from 'zod';
 
 const HealthResponseSchema = z.object({
@@ -14,7 +14,7 @@ class HealthResponse extends createZodDto(HealthResponseSchema) {}
 export class HealthController {
   @Get()
   @ZodSerializerDto(HealthResponse)
-  @ApiOkResponse({ type: HealthResponse })
+  @ApiOkResponse({ schema: zodToOpenAPI(HealthResponseSchema) })
   getHealth(): HealthResponse {
     return { status: 'ok', version: process.env.RENDER_GIT_COMMIT?.slice(0, 7) || 'local' };
   }

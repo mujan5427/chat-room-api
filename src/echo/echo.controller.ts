@@ -1,6 +1,6 @@
 import { Body, Controller, Post } from '@nestjs/common';
-import { ApiCreatedResponse, ApiTags } from '@nestjs/swagger';
-import { createZodDto, ZodSerializerDto } from 'nestjs-zod';
+import { ApiBody, ApiCreatedResponse, ApiTags } from '@nestjs/swagger';
+import { createZodDto, ZodSerializerDto, zodToOpenAPI } from 'nestjs-zod';
 import { z } from 'zod';
 
 const EchoSchema = z.object({
@@ -13,7 +13,8 @@ class EchoDto extends createZodDto(EchoSchema) {}
 export class EchoController {
   @Post()
   @ZodSerializerDto(EchoDto)
-  @ApiCreatedResponse({ type: EchoDto, description: 'Returns the validated request payload' })
+  @ApiBody({ schema: zodToOpenAPI(EchoSchema) })
+  @ApiCreatedResponse({ schema: zodToOpenAPI(EchoSchema), description: 'Returns the validated request payload' })
   echo(@Body() body: EchoDto): EchoDto {
     return body;
   }

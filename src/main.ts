@@ -2,13 +2,12 @@ import 'reflect-metadata';
 import { resolve } from 'node:path';
 import { NestFactory, Reflector } from '@nestjs/core';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
-import { ZodSerializerInterceptor, ZodValidationPipe, patchNestJsSwagger } from 'nestjs-zod';
+import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
 import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './common/http-exception.filter';
 import { createCorsOptions, getClientOrigins } from './common/origins';
 
 async function bootstrap() {
-  patchNestJsSwagger();
   const app = await NestFactory.create(AppModule);
   const origins = getClientOrigins();
 
