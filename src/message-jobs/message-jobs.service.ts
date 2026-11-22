@@ -60,16 +60,14 @@ export class MessageJobsService implements OnModuleDestroy {
       return { jobId, stopped: false };
     }
 
-    if (job.timer) clearTimeout(job.timer);
-    job.timer = undefined;
+    this.releaseResources(job);
     job.state = 'stopped';
     return { jobId, stopped: true };
   }
 
   onModuleDestroy(): void {
     for (const job of this.jobs.values()) {
-      if (job.timer) clearTimeout(job.timer);
-      job.timer = undefined;
+      this.releaseResources(job);
       if (job.state === 'running') job.state = 'stopped';
     }
   }
@@ -100,11 +98,13 @@ export class MessageJobsService implements OnModuleDestroy {
       job.sentCount += 1;
       if (job.sentCount >= job.maxCount) {
         job.state = 'completed';
+        this.releaseResources(job);
         return;
       }
       this.scheduleNext(job);
     } catch {
       job.state = 'stopped';
+      this.releaseResources(job);
       this.logger.error(`Message job ${job.id} stopped after an unexpected broadcast error.`);
     }
   }
@@ -123,5 +123,12 @@ export class MessageJobsService implements OnModuleDestroy {
       [messages[index], messages[swapIndex]] = [messages[swapIndex], messages[index]];
     }
     return messages;
+  }
+
+  private releaseResources(job: MessageJob): void {
+    if (job.timer) clearTimeout(job.timer);
+    job.timer = undefined;
+    job.shuffledMessages.length = 0;
+    job.messageIndex = 0;
   }
 }
