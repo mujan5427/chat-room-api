@@ -2,17 +2,17 @@ asyncapi: 3.0.0
 info:
   title: Chat Room API Realtime Events
   version: 1.0.0
-  description: Socket.IO WebSocket connection and heartbeat events. Use the same HTTPS service origin as the REST API; the browser establishes WSS.
+  description: Socket.IO connection, room membership, acknowledgements, and chat message events.
 servers:
   production:
     host: '{serviceHost}'
     protocol: wss
     protocolVersion: '13'
-    description: Production Socket.IO connection over WSS. Use https:// as the Socket.IO client URL; Socket.IO establishes the secure WebSocket transport.
+    description: Connect to the Render HTTPS service URL; Socket.IO uses the WSS transport.
     variables:
       serviceHost:
         description: Public Render service host, without scheme
-        default: chat-room-api.onrender.com
+        default: chat-room-api-f4vb.onrender.com
     bindings:
       ws:
         bindingVersion: '0.1.0'
@@ -27,17 +27,70 @@ servers:
               type: string
               const: websocket
 channels:
+  roomJoin:
+    address: room:join
+    description: Client requests membership in the server-configured fixed room. The acknowledgement is delivered through the Socket.IO callback on this same event.
+    messages:
+      roomJoinRequest:
+        $ref: '#/components/messages/RoomJoinRequest'
+      roomJoinAcknowledgement:
+        $ref: '#/components/messages/RoomJoinAcknowledgement'
+  messageSend:
+    address: message:send
+    description: A joined client submits a message. The acknowledgement is delivered through the Socket.IO callback on this same event.
+    messages:
+      messageSendRequest:
+        $ref: '#/components/messages/MessageSendRequest'
+      messageSendAcknowledgement:
+        $ref: '#/components/messages/MessageSendAcknowledgement'
+  messageNew:
+    address: message:new
+    description: Server broadcasts one identical message payload to every socket in the fixed room, including the sender.
+    messages:
+      messageNew:
+        $ref: '#/components/messages/MessageNew'
   ping:
     address: ping
     messages:
       ping:
-        $ref: '#/components/messages/ping'
+        $ref: '#/components/messages/Ping'
   pong:
     address: pong
     messages:
       pong:
-        $ref: '#/components/messages/pong'
+        $ref: '#/components/messages/Pong'
 operations:
+  receiveRoomJoin:
+    action: receive
+    channel:
+      $ref: '#/channels/roomJoin'
+    summary: Client joins the fixed room and registers its display identity.
+    messages:
+      - $ref: '#/channels/roomJoin/messages/roomJoinRequest'
+    reply:
+      channel:
+        $ref: '#/channels/roomJoin'
+      messages:
+        - $ref: '#/channels/roomJoin/messages/roomJoinAcknowledgement'
+  receiveMessageSend:
+    action: receive
+    channel:
+      $ref: '#/channels/messageSend'
+    summary: Joined client submits message content.
+    messages:
+      - $ref: '#/channels/messageSend/messages/messageSendRequest'
+    reply:
+      channel:
+        $ref: '#/channels/messageSend'
+      messages:
+        - $ref: '#/channels/messageSend/messages/messageSendAcknowledgement'
+  sendMessageNew:
+    action: send
+    channel:
+      $ref: '#/channels/messageNew'
+    summary: Server broadcasts the created message to all members of the fixed room, including the sender.
+    messages:
+      - $ref: '#/channels/messageNew/messages/messageNew'
   receivePing:
     action: receive
     channel:
@@ -54,16 +107,43 @@ operations:
       - $ref: '#/channels/pong/messages/pong'
 components:
   messages:
-    ping:
+    Ping:
       name: ping
       title: Ping request
       payload:
         $ref: '#/components/schemas/HeartbeatPayload'
-    pong:
+    Pong:
       name: pong
       title: Pong response
       payload:
         $ref: '#/components/schemas/HeartbeatPayload'
+    RoomJoinRequest:
+      name: room:join
+      title: Join fixed room
+      payload:
+        $ref: '#/components/schemas/RoomJoinPayload'
+    RoomJoinAcknowledgement:
+      name: room:join acknowledgement
+      title: Room join acknowledgement
+      description: Socket.IO callback acknowledgement for room:join.
+      payload:
+        $ref: '#/components/schemas/RoomJoinAcknowledgement'
+    MessageSendRequest:
+      name: message:send
+      title: Send message
+      payload:
+        $ref: '#/components/schemas/MessageSendPayload'
+    MessageSendAcknowledgement:
+      name: message:send acknowledgement
+      title: Message send acknowledgement
+      description: Socket.IO callback acknowledgement for message:send.
+      payload:
+        $ref: '#/components/schemas/MessageSendAcknowledgement'
+    MessageNew:
+      name: message:new
+      title: New chat message
+      payload:
+        $ref: '#/components/schemas/MessageNewPayload'
   schemas:
     HeartbeatPayload:
       type: object
@@ -71,3 +151,119 @@ components:
       description: Optional JSON payload echoed unchanged. When omitted, the service returns a timestamp.
       examples:
         - timestamp: 1730000000000
+    ErrorAcknowledgement:
+      type: object
+      additionalProperties: false
+      required: [ok, error]
+      properties:
+        ok:
+          type: boolean
+          const: false
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              examples: [INVALID_PAYLOAD, ROOM_JOIN_FAILED, ROOM_NOT_JOINED, MESSAGE_SEND_FAILED]
+            message:
+              type: string
+              description: Human-readable reason the operation was rejected.
+    RoomJoinPayload:
+      type: object
+      additionalProperties: false
+      required: [nickname, identity]
+      properties:
+        nickname:
+          type: string
+          minLength: 1
+          maxLength: 32
+          description: Display nickname supplied by the client and retained for this socket.
+          examples: [范范]
+        identity:
+          type: string
+          enum: [host, member]
+          description: Display identity only; it does not grant server permissions.
+          examples: [member]
+    RoomJoinAcknowledgement:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [ok]
+          properties:
+            ok:
+              type: boolean
+              const: true
+        - $ref: '#/components/schemas/ErrorAcknowledgement'
+      examples:
+        - ok: true
+        - ok: false
+          error:
+            code: INVALID_PAYLOAD
+            message: "identity: Invalid enum value. Expected 'host' | 'member'."
+    MessageSendPayload:
+      type: object
+      additionalProperties: false
+      required: [content]
+      properties:
+        content:
+          type: string
+          minLength: 1
+          maxLength: 5000
+          description: Message body. The sender identity is taken from room:join.
+          examples: [大家好]
+    MessageSendAcknowledgement:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [ok, messageId]
+          properties:
+            ok:
+              type: boolean
+              const: true
+            messageId:
+              type: string
+              description: Server-generated unique ID for stable secondary sorting.
+              examples: [msg-abc123]
+        - $ref: '#/components/schemas/ErrorAcknowledgement'
+      examples:
+        - ok: true
+          messageId: msg-abc123
+        - ok: false
+          error:
+            code: ROOM_NOT_JOINED
+            message: Socket has not joined the room.
+    MessageNewPayload:
+      type: object
+      additionalProperties: false
+      required: [messageId, roomId, content, createdAt, sender]
+      properties:
+        messageId:
+          type: string
+          description: Server-generated unique ID; clients can use it to break createdAt ties deterministically.
+          examples: [msg-abc123]
+        roomId:
+          type: string
+          description: Server-configured fixed room ID. The client does not choose or send this value.
+          examples: [room-123]
+        content:
+          type: string
+          examples: [大家好]
+        createdAt:
+          type: string
+          format: date-time
+          description: Server-generated UTC timestamp in ISO 8601 format.
+          examples: ['2026-11-22T08:15:30.123Z']
+        sender:
+          type: object
+          additionalProperties: false
+          required: [nickname, identity]
+          properties:
+            nickname:
+              type: string
+              examples: [范范]
+            identity:
+              type: string
+              enum: [host, member]
+              examples: [member]
