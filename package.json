@@ -1,0 +1,38 @@
+{
+  "name": "chat-room-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NestJS REST and Socket.IO service for chat-room clients",
+  "license": "UNLICENSED",
+  "scripts": {
+    "build": "nest build",
+    "start": "node dist/main.js",
+    "start:dev": "nest start --watch",
+    "start:prod": "node dist/main.js",
+    "lint": "eslint \"{src,test}/**/*.ts\"",
+    "docs:asyncapi": "asyncapi generate fromTemplate asyncapi.yaml @asyncapi/html-template -o public/asyncapi --force-write"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.0.11",
+    "@nestjs/core": "^11.0.11",
+    "@nestjs/platform-express": "^11.0.11",
+    "@nestjs/platform-socket.io": "^11.0.11",
+    "@nestjs/swagger": "^11.0.6",
+    "@nestjs/websockets": "^11.0.11",
+    "nestjs-zod": "^4.3.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "socket.io": "^4.8.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@asyncapi/cli": "^3.3.2",
+    "@asyncapi/html-template": "^3.3.2",
+    "@nestjs/cli": "^11.0.5",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.13.10",
+    "eslint": "^9.22.0",
+    "typescript": "^5.8.2"
+  },
+  "engines": { "node": ">=22" }
+}

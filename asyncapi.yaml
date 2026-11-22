@@ -1,0 +1,73 @@
+asyncapi: 3.0.0
+info:
+  title: Chat Room API Realtime Events
+  version: 1.0.0
+  description: Socket.IO WebSocket connection and heartbeat events. Use the same HTTPS service origin as the REST API; the browser establishes WSS.
+servers:
+  production:
+    host: '{serviceHost}'
+    protocol: wss
+    protocolVersion: '13'
+    description: Production Socket.IO connection over WSS. Use https:// as the Socket.IO client URL; Socket.IO establishes the secure WebSocket transport.
+    variables:
+      serviceHost:
+        description: Public Render service host, without scheme
+        default: chat-room-api.onrender.com
+    bindings:
+      ws:
+        bindingVersion: '0.1.0'
+        method: GET
+        query:
+          type: object
+          properties:
+            EIO:
+              type: string
+              const: '4'
+            transport:
+              type: string
+              const: websocket
+channels:
+  ping:
+    address: ping
+    messages:
+      ping:
+        $ref: '#/components/messages/ping'
+  pong:
+    address: pong
+    messages:
+      pong:
+        $ref: '#/components/messages/pong'
+operations:
+  receivePing:
+    action: receive
+    channel:
+      $ref: '#/channels/ping'
+    summary: Client sends ping to the service.
+    messages:
+      - $ref: '#/channels/ping/messages/ping'
+  sendPong:
+    action: send
+    channel:
+      $ref: '#/channels/pong'
+    summary: Service replies with pong to the same client.
+    messages:
+      - $ref: '#/channels/pong/messages/pong'
+components:
+  messages:
+    ping:
+      name: ping
+      title: Ping request
+      payload:
+        $ref: '#/components/schemas/HeartbeatPayload'
+    pong:
+      name: pong
+      title: Pong response
+      payload:
+        $ref: '#/components/schemas/HeartbeatPayload'
+  schemas:
+    HeartbeatPayload:
+      type: object
+      additionalProperties: true
+      description: Optional JSON payload echoed unchanged. When omitted, the service returns a timestamp.
+      examples:
+        - timestamp: 1730000000000

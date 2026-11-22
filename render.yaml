@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: chat-room-api
+    runtime: node
+    plan: free
+    branch: master
+    buildCommand: npm install && npm run build && npm run docs:asyncapi
+    startCommand: npm run start:prod
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: CLIENT_ORIGINS
+        sync: false
