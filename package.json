@@ -26,12 +26,14 @@
     "zod": "^3.24.2"
   },
   "devDependencies": {
+    "@eslint/js": "^9.22.0",
     "@asyncapi/cli": "^3.3.2",
     "@asyncapi/html-template": "2.3.14",
     "@nestjs/cli": "^11.0.5",
     "@types/express": "^5.0.0",
     "@types/node": "^22.13.10",
     "eslint": "^9.22.0",
+    "typescript-eslint": "^8.26.0",
     "typescript": "^5.8.2"
   },
   "overrides": {
