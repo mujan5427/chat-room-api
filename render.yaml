@@ -12,3 +12,5 @@ services:
         value: 24
       - key: CLIENT_ORIGINS
         sync: false
+      - key: CHAT_ROOM_ID
+        value: room-123
