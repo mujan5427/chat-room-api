@@ -13,6 +13,7 @@ import { zodToOpenAPI } from 'nestjs-zod';
 import type { Response } from 'express';
 import {
   MessageJobErrorResponseSchema,
+  StopAllMessageJobsResponseSchema,
   StartMessageJobResponseSchema,
   StartMessageJobSchema,
   StopMessageJobResponseSchema,
@@ -80,6 +81,22 @@ export class MessageJobsController {
       response
         .status(HttpStatus.INTERNAL_SERVER_ERROR)
         .json(this.internalError('Unable to stop message job.'));
+    }
+  }
+
+  @Post('stop-all')
+  @ApiOperation({ summary: 'Stop all currently running scheduled message jobs.' })
+  @ApiOkResponse({ schema: zodToOpenAPI(StopAllMessageJobsResponseSchema) })
+  @ApiInternalServerErrorResponse({ schema: zodToOpenAPI(MessageJobErrorResponseSchema) })
+  stopAll(@Res() response: Response): void {
+    try {
+      const stoppedCount = this.messageJobsService.stopAll();
+      response.status(HttpStatus.OK).json({ ok: true, stoppedCount });
+    } catch {
+      this.logger.error('Unable to stop all message jobs.');
+      response
+        .status(HttpStatus.INTERNAL_SERVER_ERROR)
+        .json(this.internalError('Unable to stop all message jobs.'));
     }
   }
 

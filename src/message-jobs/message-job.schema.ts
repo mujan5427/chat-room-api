@@ -17,6 +17,11 @@ export const StopMessageJobResponseSchema = z.object({
   stopped: z.boolean(),
 });
 
+export const StopAllMessageJobsResponseSchema = z.object({
+  ok: z.literal(true),
+  stoppedCount: z.number().int().nonnegative(),
+});
+
 export const MessageJobErrorResponseSchema = z.object({
   ok: z.literal(false),
   error: z.object({

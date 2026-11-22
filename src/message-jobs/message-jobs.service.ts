@@ -65,6 +65,17 @@ export class MessageJobsService implements OnModuleDestroy {
     return { jobId, stopped: true };
   }
 
+  stopAll(): number {
+    let stoppedCount = 0;
+    for (const job of this.jobs.values()) {
+      if (job.state !== 'running') continue;
+      this.releaseResources(job);
+      job.state = 'stopped';
+      stoppedCount += 1;
+    }
+    return stoppedCount;
+  }
+
   onModuleDestroy(): void {
     for (const job of this.jobs.values()) {
       this.releaseResources(job);
